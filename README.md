@@ -31,6 +31,25 @@ python RL/watch.py RL/pretrained/ppo_mujoco_env.zip
 
 See the [Windows setup guide](docs/setup.md) for Conda, firmware upload, serial ports, and a trained run. The dashboard's manual controls require matching firmware.
 
+## Project gallery
+
+### Robot concept
+
+![Daruma Bot concept sketch showing the base, links, joints, and recovery idea](docs/images/concept-sketch.png)
+
+The sketch illustrates the proposed recovery motion. Evaluate actual behavior using the simulation and hardware trials described in the experiment guide.
+
+### Live dashboard
+
+![Daruma Bot live dashboard with orientation, servo controls, and sensor history](docs/images/dashboard.png)
+
+This earlier dashboard view shows the live 3D twin, orientation vector, manual servo controls, and sensor history. The current twin also includes the updated part colors.
+
+### Circuit simulation view
+
+![Circuit simulation workspace with ESP32-C3, IMU, and two servos](docs/images/circuit-simulation.png)
+
+This BenchTwin workspace illustrates the components and simulated signals. Use the [deployment guide](SelfRisingRobot/DEPLOY.md) and the actual component ratings for physical wiring.
 ## System overview
 
 ```mermaid
@@ -62,4 +81,5 @@ The [experiment guide](docs/experiments.md) explains the recorded simulation res
 ## Project origin
 
 This project builds on [pathofseb/standup](https://github.com/pathofseb/standup). The original project reference and its recorded experiments are retained alongside the DarumaX dashboard and project files.
+
 
