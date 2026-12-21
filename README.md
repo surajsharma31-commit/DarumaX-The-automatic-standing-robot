@@ -39,6 +39,11 @@ See the [Windows setup guide](docs/setup.md) for Conda, firmware upload, serial 
 
 The sketch illustrates the proposed recovery motion. Evaluate actual behavior using the simulation and hardware trials described in the experiment guide.
 
+### Two-link model and parameters
+
+![Annotated DarumaX prototype showing link lengths, centers of mass, joint angles and gravity](docs/images/two-link-parameters.jpg)
+
+The annotation illustrates link lengths, masses, centers of mass, joint angles, and gravity. Its joint-axis labels follow the figure's convention. For the firmware's foot coordinate frame, the lower hinge is X and the upper hinge is Y, as described in the [deployment guide](SelfRisingRobot/DEPLOY.md).
 ### Live dashboard
 
 ![Daruma Bot live dashboard with orientation, servo controls, and sensor history](docs/images/dashboard.png)
@@ -81,5 +86,6 @@ The [experiment guide](docs/experiments.md) explains the recorded simulation res
 ## Project origin
 
 This project builds on [pathofseb/standup](https://github.com/pathofseb/standup). The original project reference and its recorded experiments are retained alongside the DarumaX dashboard and project files.
+
 
 
