@@ -1,27 +1,49 @@
 # DarumaX — The Automatic Standing Robot
 
-DarumaX explores how a two-servo robot can recover from a tilted position. The project combines MuJoCo physics, a PPO reinforcement learning policy, ESP32-C3 firmware, and a desktop dashboard for observing and testing the physical prototype.
+**A two-servo self-righting robot, from MuJoCo training to ESP32-C3 control.**
 
-## Project at a glance
+<p align="center">
+  <img src="docs/images/two-link-parameters.jpg" width="340" alt="Annotated DarumaX two-link prototype and physical parameters">
+</p>
 
-| Component | Purpose |
+DarumaX explores how a robot can sense a fall, choose servo targets, and use ground contact to recover an upright posture. The repository brings together the physics model, PPO training workflow, embedded controller, and live desktop dashboard.
+
+[Quick start](docs/setup.md) · [Architecture](docs/architecture.md) · [Dashboard](docs/dashboard.md) · [Experiments](docs/experiments.md) · [Hardware](SelfRisingRobot/DEPLOY.md)
+
+## See the project
+
+| Concept | Live dashboard |
 | --- | --- |
-| [MuJoCo and RL](RL/) | Train, evaluate, and watch the simulated robot |
-| [ESP32 firmware](SelfRisingRobot/) | Read the IMU and command the servos |
-| [Live dashboard](daruma_dashboard/) | View orientation, inspect the 3D twin, and test servo targets |
-| [Architecture](docs/architecture.md) | Follow the sensor, policy, and actuator data flow |
-| [Experiment guide](docs/experiments.md) | Interpret evaluation metrics and reproduce results |
+| <img src="docs/images/concept-sketch.png" width="300" alt="Robot links and proposed recovery sequence"> | <img src="docs/images/dashboard.png" width="440" alt="Live orientation, servo controls and sensor history"> |
+| The sketch illustrates the intended recovery motion. | The earlier dashboard view shows the mesh twin, orientation and controls. |
 
-## Quick start
+<details>
+<summary>More visual context</summary>
 
-Run these commands from the repository root in your Python environment.
+### Two-link parameters
+
+![Annotated physical prototype with joint and link parameters](docs/images/two-link-parameters.jpg)
+
+The illustration uses its own joint-axis labels. In the firmware's foot frame, the lower hinge is X and the upper hinge is Y. See the [deployment guide](SelfRisingRobot/DEPLOY.md).
+
+### Circuit simulation
+
+![BenchTwin workspace showing simulated ESP32-C3, IMU and two servos](docs/images/circuit-simulation.png)
+
+This workspace illustrates a simulated circuit. Use the [deployment guide](SelfRisingRobot/DEPLOY.md) and the component ratings for physical wiring.
+
+</details>
+
+## Run it
+
+From the repository root in your Python environment, launch the dashboard.
 
 ```bat
 python -m pip install -r daruma_dashboard/requirements.txt
 python daruma_dashboard/daruma_dashboard.py
 ```
 
-For simulation, install the dependencies and use the released policy.
+To evaluate and watch the released policy in MuJoCo, install the simulation dependencies and run
 
 ```bat
 python -m pip install -r RL/requirements.txt
@@ -29,63 +51,55 @@ python RL/eval.py RL/pretrained --seed 0
 python RL/watch.py RL/pretrained/ppo_mujoco_env.zip
 ```
 
-See the [Windows setup guide](docs/setup.md) for Conda, firmware upload, serial ports, and a trained run. The dashboard's manual controls require matching firmware.
+The dashboard's manual controls need its matching firmware. The [setup guide](docs/setup.md) covers Windows, PlatformIO, and serial ports.
 
-## Project gallery
-
-### Robot concept
-
-![Daruma Bot concept sketch showing the base, links, joints, and recovery idea](docs/images/concept-sketch.png)
-
-The sketch illustrates the proposed recovery motion. Evaluate actual behavior using the simulation and hardware trials described in the experiment guide.
-
-### Two-link model and parameters
-
-![Annotated DarumaX prototype showing link lengths, centers of mass, joint angles and gravity](docs/images/two-link-parameters.jpg)
-
-The annotation illustrates link lengths, masses, centers of mass, joint angles, and gravity. Its joint-axis labels follow the figure's convention. For the firmware's foot coordinate frame, the lower hinge is X and the upper hinge is Y, as described in the [deployment guide](SelfRisingRobot/DEPLOY.md).
-### Live dashboard
-
-![Daruma Bot live dashboard with orientation, servo controls, and sensor history](docs/images/dashboard.png)
-
-This earlier dashboard view shows the live 3D twin, orientation vector, manual servo controls, and sensor history. The current twin also includes the updated part colors.
-
-### Circuit simulation view
-
-![Circuit simulation workspace with ESP32-C3, IMU, and two servos](docs/images/circuit-simulation.png)
-
-This BenchTwin workspace illustrates the components and simulated signals. Use the [deployment guide](SelfRisingRobot/DEPLOY.md) and the actual component ratings for physical wiring.
-## System overview
+## How it works
 
 ```mermaid
 flowchart LR
     IMU["MPU6050"] --> MCU["ESP32-C3"]
-    MCU --> Policy["Recovery controller"]
-    Policy --> Servos["Two servos"]
-    Servos --> Robot["Robot posture"]
-    Robot --> IMU
-    MCU --> Dashboard["Desktop dashboard"]
-    Sim["MuJoCo environment"] --> PPO["PPO training"]
-    PPO --> Export["Policy export"]
-    Export --> Policy
+    MCU --> C["Recovery controller"]
+    C --> S["Two servos"]
+    S --> R["Robot posture"]
+    R --> IMU
+    MCU --> D["Live dashboard"]
+    M["MuJoCo"] --> P["PPO training"]
+    P --> E["Policy export"]
+    E --> C
 ```
 
-## Results and limitations
+The IMU provides motion measurements. The controller selects two servo targets. Link contact with the floor can rotate the body toward upright. The [architecture guide](docs/architecture.md) explains the feedback loop and simulation workflow.
 
-The [experiment guide](docs/experiments.md) explains the recorded simulation results and their evaluation conditions. Hardware performance depends on calibration, power, friction, and actuator limits. The dashboard's mesh twin visualizes telemetry and commands; it does not solve the robot's contact physics.
+## Recorded simulation results
 
-## Guides
+The development run `2026-12-11_13-23-42_576019` was evaluated with seed 0 over 100 episodes per start type.
 
-- [Setup and commands](docs/setup.md)
-- [Architecture and physics](docs/architecture.md)
-- [Dashboard controls](docs/dashboard.md)
-- [Hardware deployment](SelfRisingRobot/DEPLOY.md)
-- [Original project reference](PROJECT_REFERENCE.md)
-- [Historical training notes](RL/experiments.md)
+| Metric | Easy | Hard |
+| --- | ---: | ---: |
+| Reached standing at least once | 100% | 99% |
+| Standing at the end | 88% | 88% |
+| Fraction of time standing | 87.5% | 83.2% |
 
-## Project origin
+These values describe the simulated run. Physical recovery needs its own repeated measurements. See the [experiment guide](docs/experiments.md) and [hardware validation guide](docs/validation.md).
 
-This project builds on [pathofseb/standup](https://github.com/pathofseb/standup). The original project reference and its recorded experiments are retained alongside the DarumaX dashboard and project files.
+## Explore the files
 
+| Location | Contents |
+| --- | --- |
+| [RL/](RL/) | MuJoCo XML and meshes, training, evaluation, saved policies, and export tools |
+| [SelfRisingRobot/](SelfRisingRobot/) | ESP32-C3 firmware, policy code, and deployment instructions |
+| [daruma_dashboard/](daruma_dashboard/) | Desktop dashboard, mesh rendering, assets, and matching firmware |
+| [docs/](docs/) | Setup, architecture, experiments, validation, and roadmap |
 
+## Next milestones
+
+- Measure repeatable recovery on the physical robot across several starting orientations.
+- Refine the simulation using measured servo motion and contact behavior.
+- Compare policies using the same seeds and evaluation conditions.
+
+See the [project roadmap](docs/roadmap.md) for suggested milestones.
+
+## Acknowledgements
+
+DarumaX builds on [pathofseb/standup](https://github.com/pathofseb/standup). The [original project reference](PROJECT_REFERENCE.md) and [historical experiments](RL/experiments.md) retain the upstream documentation and results.
 
